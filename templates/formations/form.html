@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titre_page }} - EduPortal{% endblock %}
+
+{% block active_add %}{% if 'Ajouter' in titre_page %}active{% endif %}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    .form-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: var(--border-radius);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Style the default Django form inputs dynamically */
+    .form-card input, 
+    .form-card select, 
+    .form-card textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--bg-tertiary);
+        border-radius: var(--border-radius-sm);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 1rem;
+        transition: var(--transition);
+        margin-top: 0.5rem;
+    }
+
+    .form-card input:focus, 
+    .form-card select:focus, 
+    .form-card textarea:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .form-card label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 1rem;
+    }
+
+    /* First label shouldn't have too much top margin */
+    .form-card .form-group:first-child label {
+        margin-top: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 1.5rem;
+    }
+
+    .field-error {
+        color: var(--color-danger);
+        font-size: 0.85rem;
+        margin-top: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .help-text {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'dashboard_formations' %}" style="color: var(--text-secondary); font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-arrow-left"></i> Retour au dashboard
+        </a>
+    </div>
+
+    <div class="form-card">
+        <h2 class="form-title" style="margin-bottom: 2rem; font-size: 1.8rem; font-weight: 700;">
+            <i class="fa-solid {% if 'Ajouter' in titre_page %}fa-plus-circle{% else %}fa-pen-to-square{% endif %}" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+            {{ titre_page }}
+        </h2>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <p><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <p class="help-text">{{ field.help_text }}</p>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="field-error">
+                                <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <a href="{% url 'dashboard_formations' %}" class="btn btn-secondary">
+                    Annuler
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Sauvegarder
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

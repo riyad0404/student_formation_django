@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}Catalogue des Formations - EduPortal{% endblock %}
+
+{% block active_liste %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .welcome-banner {
+        margin-bottom: 2.5rem;
+    }
+
+    .welcome-banner h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+    }
+
+    .welcome-banner p {
+        color: var(--text-secondary);
+        font-size: 1.05rem;
+        margin-top: 0.25rem;
+    }
+
+    .current-enrollment {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        box-shadow: var(--shadow-md);
+        animation: slideDown 0.4s ease-out;
+    }
+
+    .enrollment-info {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .enrollment-icon {
+        width: 56px;
+        height: 56px;
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--color-success);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .enrollment-details h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .enrollment-details p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .formations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .formation-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 280px;
+    }
+
+    .formation-card.active-card {
+        border-color: rgba(16, 185, 129, 0.4);
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+    }
+
+    .card-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .formation-card-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--text-primary);
+    }
+
+    .formation-card-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.50rem;
+        margin: 1.25rem 0;
+        font-size: 0.95rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+    }
+
+    .meta-item i {
+        color: var(--color-primary);
+        width: 16px;
+    }
+
+    .card-actions {
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .no-formations {
+        text-align: center;
+        padding: 4rem 2rem;
+        border: 2px dashed rgba(255, 255, 255, 0.05);
+        border-radius: var(--border-radius);
+        background-color: var(--bg-secondary);
+        grid-column: 1 / -1;
+    }
+
+    .no-formations i {
+        font-size: 3.5rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <h1>Bonjour, {{ request.user.first_name|default:request.user.username }} !</h1>
+    <p>Explorez les formations disponibles et inscrivez-vous en un clic.</p>
+</div>
+
+{% if etudiant and etudiant.formation %}
+    <div class="current-enrollment">
+        <div class="enrollment-info">
+            <div class="enrollment-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="enrollment-details">
+                <p style="text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; font-weight: 700; color: var(--color-success);">Votre formation actuelle</p>
+                <h3>{{ etudiant.formation.titre }}</h3>
+                <p>Durée : {{ etudiant.formation.duree }} | Tarif : {{ etudiant.formation.prix }} €</p>
+            </div>
+        </div>
+        <span class="badge badge-success">
+            <i class="fa-solid fa-graduation-cap"></i> &nbsp;Inscrit
+        </span>
+    </div>
+{% endif %}
+
+<h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">
+    <i class="fa-solid fa-list-ul" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+    Formations disponibles
+</h2>
+
+<div class="formations-grid">
+    {% for formation in formations %}
+        {% if etudiant and etudiant.formation == formation %}
+            <!-- Enrolled Formation Card -->
+            <div class="card formation-card active-card">
+                <div>
+                    <div class="card-header-flex">
+                        <h3 class="formation-card-title">{{ formation.titre }}</h3>
+                        <span class="badge badge-success">Active</span>
+                    </div>
+                    
+                    <div class="formation-card-meta">
+                        <div class="meta-item">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            <span>Durée : {{ formation.duree }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa-solid fa-euro-sign"></i>
+                            <span>Tarif de la formation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <span class="price-text">{{ formation.prix }} €</span>
+                    <button class="btn btn-success" disabled style="opacity: 0.9; cursor: not-allowed; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        <i class="fa-solid fa-circle-check"></i> Déjà inscrit
+                    </button>
+                </div>
+            </div>
+        {% else %}
+            <!-- Other Formation Card -->
+            <div class="card formation-card">
+                <div>
+                    <div class="card-header-flex">
+                        <h3 class="formation-card-title">{{ formation.titre }}</h3>
+                    </div>
+                    
+                    <div class="formation-card-meta">
+                        <div class="meta-item">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            <span>Durée : {{ formation.duree }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fa-solid fa-euro-sign"></i>
+                            <span>Tarif de la formation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <span class="price-text">{{ formation.prix }} €</span>
+                    <a href="{% url 'inscrire_formation' formation.id %}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        {% if etudiant and etudiant.formation %}
+                            <i class="fa-solid fa-arrow-right-arrow-left"></i> Changer
+                        {% else %}
+                            <i class="fa-solid fa-user-plus"></i> S'inscrire
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    {% empty %}
+        <div class="no-formations">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <h3>Aucune formation disponible</h3>
+            <p>Il n'y a pas de formation publiée pour le moment. Repassez plus tard !</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard des Formations - EduPortal{% endblock %}
+
+{% block active_dashboard %}active{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .dashboard-title h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+    }
+
+    .dashboard-title p {
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        border: 2px dashed rgba(255, 255, 255, 0.05);
+        border-radius: var(--border-radius);
+        background-color: var(--bg-secondary);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        max-width: 400px;
+        margin: 0 auto 1.5rem auto;
+    }
+
+    .table-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        border-radius: var(--border-radius-sm);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .table-btn-edit {
+        background-color: rgba(99, 102, 241, 0.1);
+        color: #818cf8;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .table-btn-edit:hover {
+        background-color: var(--color-primary);
+        color: white;
+        border-color: var(--color-primary);
+    }
+
+    .table-btn-delete {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .table-btn-delete:hover {
+        background-color: var(--color-danger);
+        color: white;
+        border-color: var(--color-danger);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="dashboard-title">
+        <h1>Dashboard Administrateur</h1>
+        <p>Gérez et supervisez le catalogue des formations disponibles</p>
+    </div>
+    <a href="{% url 'ajouter_formation' %}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Ajouter une formation
+    </a>
+</div>
+
+{% if formations %}
+    <div class="table-responsive card" style="padding: 0;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th><i class="fa-solid fa-heading"></i> Titre</th>
+                    <th><i class="fa-solid fa-clock"></i> Durée</th>
+                    <th><i class="fa-solid fa-coins"></i> Tarif</th>
+                    <th style="text-align: right;"><i class="fa-solid fa-sliders"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for formation in formations %}
+                    <tr>
+                        <td style="font-weight: 600; color: var(--text-primary);">
+                            {{ formation.titre }}
+                        </td>
+                        <td>
+                            <span class="badge badge-info">
+                                <i class="fa-solid fa-hourglass-half"></i> &nbsp;{{ formation.duree }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="price-text">{{ formation.prix }} €</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="actions-cell" style="justify-content: flex-end;">
+                                <a href="{% url 'modifier_formation' formation.id %}" class="table-btn table-btn-edit" title="Modifier">
+                                    <i class="fa-solid fa-pen-to-square"></i> Modifier
+                                </a>
+                                <a href="{% url 'supprimer_formation' formation.id %}" class="table-btn table-btn-delete" title="Supprimer">
+                                    <i class="fa-solid fa-trash"></i> Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="fa-regular fa-folder-open"></i>
+        <h3>Aucune formation disponible</h3>
+        <p>Il n'y a pas encore de formation enregistrée dans le système. Créez-en une dès maintenant !</p>
+        <a href="{% url 'ajouter_formation' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Créer la première formation
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
